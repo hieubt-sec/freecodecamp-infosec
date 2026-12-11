@@ -17,6 +17,18 @@ app.use(helmet.xssFilter());                     // X-XSS-Protection: 1; mode=bl
 app.use(helmet.noCache());                       // Cache-Control / Surrogate-Control / Pragma / Expires
 app.use(helmet.hidePoweredBy({ setTo: 'PHP 7.4.3' })); // X-Powered-By: PHP 7.4.3
 
+// Đặt lại tường minh để chắc chắn đúng giá trị FCC yêu cầu
+app.use(function (req, res, next) {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  res.setHeader('Surrogate-Control', 'no-store');
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
+  res.setHeader('X-Powered-By', 'PHP 7.4.3');
+  next();
+});
+
 app.use('/public', express.static(process.cwd() + '/public'));
 app.use('/assets', express.static(process.cwd() + '/assets'));
 
@@ -24,7 +36,18 @@ app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
 //For FCC testing purposes and enables user to connect from outside the hosting platform
-app.use(cors({origin: '*'}));
+app.use(cors({
+  origin: '*',
+  exposedHeaders: [
+    'X-Powered-By',
+    'X-XSS-Protection',
+    'X-Content-Type-Options',
+    'Surrogate-Control',
+    'Cache-Control',
+    'Pragma',
+    'Expires'
+  ]
+}));
 
 // Index page (static HTML)
 app.route('/')
