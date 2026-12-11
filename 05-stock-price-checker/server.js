@@ -21,19 +21,15 @@ if (process.env.RENDER === 'true') {
 
 // Security headers
 app.use(helmet({
-  contentSecurityPolicy: {
-    useDefaults: false,
-    directives: {
-      defaultSrc: ["'self'"],
-      scriptSrc: ["'self'"],
-      styleSrc: ["'self'"],
-      imgSrc: ["'self'", "data:"],
-      connectSrc: ["'self'"],
-      objectSrc: ["'none'"],
-      frameAncestors: ["'none'"],
-      baseUri: ["'self'"],
-      formAction: ["'self'"]
-    }
+  contentSecurityPolicy: false
+}));
+
+app.use(helmet.contentSecurityPolicy({
+  useDefaults: false,
+  directives: {
+    defaultSrc: ["'self'"],
+    scriptSrc: ["'self'"],
+    styleSrc: ["'self'"]
   }
 }));
 
@@ -44,7 +40,10 @@ app.use(
 );
 
 // For FCC testing purposes only
-app.use(cors({ origin: '*' }));
+app.use(cors({
+  origin: '*',
+  exposedHeaders: ['Content-Security-Policy']
+}));
 
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
@@ -56,6 +55,12 @@ app.route('/')
   });
 
 // FCC testing routes
+app.get('/_api/app-info', function (req, res) {
+  res.json({
+    headers: res.getHeaders()
+  });
+});
+
 fccTestingRoutes(app);
 
 // API routes
