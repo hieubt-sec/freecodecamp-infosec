@@ -6,24 +6,6 @@ const mongoose = require('mongoose');
 // Kết nối database: dùng biến môi trường DB (MongoDB Atlas),
 // nếu chưa có thì tự chạy MongoDB in-memory để chạy thử / demo.
 // ------------------------------------------------------------------
-let connectPromise = null;
-
-function connectDB() {
-  if (connectPromise) return connectPromise;
-  connectPromise = (async () => {
-    let uri = process.env.DB;
-    if (!uri) {
-      const { MongoMemoryServer } = require('mongodb-memory-server');
-      const mongod = await MongoMemoryServer.create();
-      uri = mongod.getUri();
-    }
-    await mongoose.connect(uri);
-    console.log('Connected to MongoDB');
-  })();
-  return connectPromise;
-}
-
-connectDB().catch(err => console.error('DB connection error:', err));
 
 // ------------------------------------------------------------------
 // Models
