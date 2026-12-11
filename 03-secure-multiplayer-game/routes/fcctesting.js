@@ -92,11 +92,12 @@ module.exports = function (app) {
     });
   });
   app.get('/_api/app-info', function(req, res) {
-    var hs = Object.keys(res._headers)
-      .filter(h => !h.match(/^access-control-\w+/));
+    // res._headers đã bị bỏ trên Express/Node mới -> dùng getHeaders()
+    var all = res.getHeaders ? res.getHeaders() : (res._headers || {});
+    var hs = Object.keys(all)
+      .filter(h => !h.match(/^access-control-\w+/) && h !== 'strict-transport-security');
     var hObj = {};
-    hs.forEach(h => {hObj[h] = res._headers[h]});
-    delete res._headers['strict-transport-security'];
+    hs.forEach(h => {hObj[h] = all[h]});
     res.json({headers: hObj});
   });
   
