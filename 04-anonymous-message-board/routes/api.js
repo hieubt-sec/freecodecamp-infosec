@@ -131,8 +131,16 @@ module.exports = function (app) {
         const { thread_id, text, delete_password } = req.body;
         const thread = await Thread.findById(thread_id);
         if (!thread) return res.send('error');
-        thread.replies.push({ text, delete_password });
-        thread.bumped_on = new Date();
+        const now = new Date();
+
+thread.replies.push({
+  text,
+  delete_password,
+  created_on: now,
+  reported: false
+});
+
+thread.bumped_on = now;
         await thread.save();
         res.redirect(`/b/${board}/${thread_id}`);
       } catch (err) {
