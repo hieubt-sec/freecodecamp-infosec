@@ -9,7 +9,7 @@ Lời giải cho 5 project cuối khóa của chứng chỉ **Information Securi
 | 1 | Port Scanner | [`01-port-scanner/`](01-port-scanner/) |
 | 2 | SHA-1 Password Cracker | [`02-sha1-password-cracker/`](02-sha1-password-cracker/) |
 | 3 | Secure Real Time Multiplayer Game | [`03-secure-multiplayer-game/`](03-secure-multiplayer-game/) |
-| 4 | Anonymous Message Board | `04-anonymous-message-board/` |
+| 4 | Anonymous Message Board | [`04-anonymous-message-board/`](04-anonymous-message-board/) |
 | 5 | Stock Price Checker | `05-stock-price-checker/` |
 
 ## Project 1 – Port Scanner
