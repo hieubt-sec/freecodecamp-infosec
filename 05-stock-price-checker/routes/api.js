@@ -28,24 +28,55 @@ function hashIP(ip) {
 }
 
 async function getStockPrice(symbol) {
-  const response = await fetch(
-    `${API_URL}/v1/stock/${encodeURIComponent(symbol)}/quote`,
-    {
-      signal: AbortSignal.timeout(10000)
+  // Primary API: freeCodeCamp
+  try {
+    const response = await fetch(
+      `${API_URL}/v1/stock/${encodeURIComponent(symbol)}/quote`,
+      {
+        signal: AbortSignal.timeout(10000)
+      }
+    );
+
+    if (response.ok) {
+      const data = await response.json();
+
+      if (
+        Number.isFinite(data.latestPrice) &&
+        data.latestPrice > 0
+      ) {
+        return data.latestPrice;
+      }
     }
-  );
-
-  if (!response.ok) {
-    throw new Error('Stock price unavailable');
+  } catch (error) {
+    console.warn('FCC API:', error.message);
   }
 
-  const data = await response.json();
+  // Fallback API: Finnhub
+  if (process.env.FINNHUB_API_KEY) {
+    try {
+      const response = await fetch(
+        `https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(symbol)}`,
+        {
+          headers: {
+            'X-Finnhub-Token': process.env.FINNHUB_API_KEY
+          },
+          signal: AbortSignal.timeout(10000)
+        }
+      );
 
-  if (!Number.isFinite(data.latestPrice)) {
-    throw new Error('Invalid stock price');
+      if (response.ok) {
+        const data = await response.json();
+
+        if (Number.isFinite(data.c) && data.c > 0) {
+          return data.c;
+        }
+      }
+    } catch (error) {
+      console.warn('Finnhub API:', error.message);
+    }
   }
 
-  return data.latestPrice;
+  throw new Error(`Stock price unavailable: ${symbol}`);
 }
 
 async function getStockData(symbol, like, ipHash) {
@@ -79,7 +110,9 @@ async function getStockData(symbol, like, ipHash) {
     stock = await Stock.findOneAndUpdate(
       { symbol },
       update,
-      { returnDocument: 'after' }
+      {
+        returnDocument: 'after'
+      }
     );
   }
 
