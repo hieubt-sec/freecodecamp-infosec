@@ -1,3 +1,7 @@
 # Anonymous Message Board
 
-This is the boilerplate for the Anonymous Message Board project. Instructions for completing your project can be found at https://www.freecodecamp.org/learn/information-security/information-security-projects/anonymous-message-board
+API board, thread và reply. Thread/reply xoá bằng `delete_password`, có chức năng report. Nếu không có biến `DB` thì server tự chạy MongoDB in-memory.
+
+Chạy `npm install` rồi `npm start`. Test bằng `npm test`.
+
+Đề bài: https://www.freecodecamp.org/learn/information-security/information-security-projects/anonymous-message-board

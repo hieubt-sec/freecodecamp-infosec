@@ -78,14 +78,14 @@ module.exports = app;
 
 // Start server
 async function startServer() {
-let uri = process.env.DB;
+  let uri = process.env.DB;
 
-if (!uri) {
-  const { MongoMemoryServer } = require('mongodb-memory-server');
-  const mongod = await MongoMemoryServer.create();
-  uri = mongod.getUri();
-  console.log('Using MongoDB in-memory');
-}
+  if (!uri) {
+    const { MongoMemoryServer } = require('mongodb-memory-server');
+    const mongod = await MongoMemoryServer.create();
+    uri = mongod.getUri();
+    console.log('Using MongoDB in-memory');
+  }
 
   if (!process.env.IP_HASH_SECRET) {
     throw new Error('Missing IP_HASH_SECRET');

@@ -3,11 +3,6 @@
 const mongoose = require('mongoose');
 
 // ------------------------------------------------------------------
-// Kết nối database: dùng biến môi trường DB (MongoDB Atlas),
-// nếu chưa có thì tự chạy MongoDB in-memory để chạy thử / demo.
-// ------------------------------------------------------------------
-
-// ------------------------------------------------------------------
 // Models
 // ------------------------------------------------------------------
 const replySchema = new mongoose.Schema({
@@ -115,14 +110,14 @@ module.exports = function (app) {
         if (!thread) return res.send('error');
         const now = new Date();
 
-thread.replies.push({
-  text,
-  delete_password,
-  created_on: now,
-  reported: false
-});
+        thread.replies.push({
+          text,
+          delete_password,
+          created_on: now,
+          reported: false
+        });
 
-thread.bumped_on = now;
+        thread.bumped_on = now;
         await thread.save();
         res.redirect(`/b/${board}/${thread_id}`);
       } catch (err) {
